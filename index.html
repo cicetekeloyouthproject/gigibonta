@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order from Gigibontà</title>
+<meta name="description" content="Order gelato, cakes, coffee and farm products from Gigibontà in Ndola and Kitwe, and collect them at our shops.">
+<link rel="stylesheet" href="shop.css">
+<link rel="icon" href="assets/img/logo-160.jpg">
+</head>
+<body>
+<a class="skip" href="#products">Skip to products</a>
+<header class="top">
+  <div class="wrap top__inner">
+    <p class="brand"><img src="assets/img/logo-160.jpg" alt="Gigibontà" width="56" height="56"><span>Order and collect</span></p>
+    <a class="top__cart" href="#order" id="top-cart" hidden>Your order <span id="top-count">0</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="wrap intro__inner">
+      <h1>Order online, collect at a Gigibontà shop.</h1>
+      <p class="lead">Choose the products and the place where you will collect them, then send the order on WhatsApp. You pay when you collect, in cash or with mobile money.</p>
+      <p class="hours">Open every day at Jacaranda Mall and Kansenshi Mall in Ndola and at Mukuba Mall in Kitwe. Monday to Thursday 6:30 to 20:30, Friday to Sunday 7:00 to 21:30.</p>
+      <p class="notice" id="notice" hidden></p>
+    </div>
+    <div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+  </section>
+
+  <div class="wrap shop">
+    <section id="products" class="products" aria-label="Products" aria-busy="true">
+      <p class="loading">Loading products…</p>
+    </section>
+
+    <section id="order" class="order" aria-labelledby="order-h">
+      <h2 id="order-h">Your order</h2>
+      <ul class="order__lines" id="order-lines"></ul>
+      <p class="order__empty" id="order-empty">Nothing yet. Use + next to a product to add it.</p>
+      <p class="order__total" id="order-total" hidden></p>
+
+      <form id="order-form" class="order__form" novalidate>
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" autocomplete="name" required>
+
+        <label for="f-where">Collect at</label>
+        <select id="f-where" name="where" required></select>
+
+        <label for="f-when">Collection day</label>
+        <input id="f-when" name="when" type="date" required>
+
+        <label for="f-notes">Notes <span class="opt">(optional)</span></label>
+        <textarea id="f-notes" name="notes" rows="3" placeholder="For example: a message on the cake, or the time you will come"></textarea>
+
+        <p class="order__error" id="order-error" role="alert"></p>
+        <button class="btn" type="submit">Send order on WhatsApp</button>
+        <p class="order__hint">WhatsApp opens with your order already written. Press send there. The shop replies to confirm the order.</p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <img class="foot__logo" src="assets/img/logo-peach-240.png" alt="" width="88" height="88">
+    <p>The Pope John XXIII Community opened Gigibontà in 2011 as part of the <a href="https://cicetekelo.org/">Cicetekelo Youth Project</a>.</p>
+    <p id="foot-contacts"></p>
+  </div>
+</footer>
+<script src="shop.js"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+(function () {
+  'use strict';
+
+  var cfg = null;
+  var products = [];
+  var cart = {}; // product index -> quantity
+  var KEY = 'gigibonta-order';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function parseCSV(text) {
+    var rows = [], row = [], field = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') { q = false; }
+        else { field += c; }
+      } else if (c === '"') { q = true; }
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else { field += c; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    var head = (rows.shift() || []).map(function (h) { return h.trim().toLowerCase(); });
+    return rows
+      .filter(function (r) { return r.some(function (v) { return v.trim() !== ''; }); })
+      .map(function (r) {
+        var o = {};
+        head.forEach(function (h, k) { o[h] = (r[k] || '').trim(); });
+        return o;
+      });
+  }
+
+  function isYes(v) { return /^(yes|y|si|sì|true|1|x)$/i.test(String(v || '').trim()); }
+
+  function money(n) {
+    return cfg.currency + ' ' + n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderProducts() {
+    var box = $('products');
+    box.textContent = '';
+    box.setAttribute('aria-busy', 'false');
+    if (!products.length) {
+      box.appendChild(el('p', 'loading', 'The product list is empty at the moment. Please write to us or come to a shop.'));
+      return;
+    }
+    var cats = [];
+    products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+    cats.forEach(function (cat) {
+      var sec = el('section', 'cat');
+      var h = el('h2', 'cat__title', cat || 'Other');
+      sec.appendChild(h);
+      var ul = el('ul', 'items');
+      products.forEach(function (p, i) {
+        if (p.category !== cat) return;
+        var li = el('li', 'item' + (p.available ? '' : ' item--off'));
+        if (p.photo) {
+          var img = el('img', 'item__photo');
+          img.src = p.photo; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+          li.appendChild(img);
+        }
+        var body = el('div', 'item__body');
+        body.appendChild(el('h3', 'item__name', p.product));
+        var meta = money(p.price) + (p.unit ? ', ' + p.unit : '');
+        body.appendChild(el('p', 'item__price', meta));
+        if (p.description) body.appendChild(el('p', 'item__desc', p.description));
+        li.appendChild(body);
+        if (p.available) {
+          var qty = el('div', 'qty');
+          var minus = el('button', 'qty__btn', '−');
+          minus.type = 'button';
+          minus.setAttribute('aria-label', 'One less ' + p.product);
+          var n = el('output', 'qty__n', String(cart[i] || 0));
+          n.setAttribute('aria-label', 'Quantity of ' + p.product);
+          var plus = el('button', 'qty__btn', '+');
+          plus.type = 'button';
+          plus.setAttribute('aria-label', 'One more ' + p.product);
+          minus.addEventListener('click', function () { change(i, -1); });
+          plus.addEventListener('click', function () { change(i, 1); });
+          qty.appendChild(minus); qty.appendChild(n); qty.appendChild(plus);
+          li.appendChild(qty);
+          li.dataset.index = i;
+        } else {
+          li.appendChild(el('p', 'item__off', 'Not available today'));
+        }
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      box.appendChild(sec);
+    });
+  }
+
+  function change(i, d) {
+    var q = Math.max(0, (cart[i] || 0) + d);
+    if (q) cart[i] = q; else delete cart[i];
+    save();
+    $('order-error').textContent = '';
+    var n = document.querySelector('.item[data-index="' + i + '"] .qty__n');
+    if (n) n.textContent = String(q);
+    renderOrder();
+  }
+
+  function lines() {
+    return Object.keys(cart).map(function (k) {
+      var p = products[k];
+      return { p: p, q: cart[k], sum: p.price * cart[k] };
+    });
+  }
+
+  function renderOrder() {
+    var ls = lines();
+    var ul = $('order-lines');
+    ul.textContent = '';
+    var total = 0, count = 0;
+    ls.forEach(function (l) {
+      total += l.sum; count += l.q;
+      var li = el('li', 'line');
+      li.appendChild(el('span', 'line__name', l.q + ' × ' + l.p.product + (l.p.unit ? ' (' + l.p.unit + ')' : '')));
+      li.appendChild(el('span', 'line__sum', money(l.sum)));
+      ul.appendChild(li);
+    });
+    $('order-empty').hidden = ls.length > 0;
+    $('order-total').hidden = ls.length === 0;
+    $('order-total').textContent = 'Total ' + money(total);
+    $('top-cart').hidden = count === 0;
+    $('top-count').textContent = String(count);
+  }
+
+  function save() {
+    try {
+      var byName = {};
+      Object.keys(cart).forEach(function (k) { byName[products[k].product] = cart[k]; });
+      localStorage.setItem(KEY, JSON.stringify(byName));
+    } catch (e) { /* private mode: order still works without saving */ }
+  }
+
+  function restore() {
+    try {
+      var byName = JSON.parse(localStorage.getItem(KEY) || '{}');
+      products.forEach(function (p, i) { if (p.available && byName[p.product]) cart[i] = byName[p.product]; });
+    } catch (e) { /* ignore */ }
+  }
+
+  function today() {
+    var d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  function longDate(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  function setupForm() {
+    var sel = $('f-where');
+    sel.appendChild(new Option('Choose a place', ''));
+    cfg.locations.forEach(function (l, i) { sel.appendChild(new Option(l.name + (l.note ? ' (' + l.note.toLowerCase() + ')' : ''), String(i))); });
+    $('f-when').min = today();
+    $('order-form').addEventListener('input', function () { $('order-error').textContent = ''; });
+
+    $('order-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var err = $('order-error');
+      var ls = lines();
+      var name = $('f-name').value.trim();
+      var where = sel.value;
+      var when = $('f-when').value;
+      var miss = [];
+      if (!ls.length) miss.push('add at least one product');
+      if (!name) miss.push('write your name');
+      if (where === '') miss.push('choose where you will collect');
+      if (!when) miss.push('choose the collection day');
+      else if (when < today()) miss.push('choose a day from today on');
+      if (miss.length) {
+        err.textContent = 'To send the order, ' + miss.join(', ') + '.';
+        return;
+      }
+      err.textContent = '';
+      var loc = cfg.locations[+where];
+      var total = 0;
+      var text = 'New order for Gigibontà\n\n';
+      ls.forEach(function (l) {
+        total += l.sum;
+        text += l.q + ' x ' + l.p.product + (l.p.unit ? ' (' + l.p.unit + ')' : '') + ': ' + money(l.sum) + '\n';
+      });
+      text += '\nTotal: ' + money(total) + '\n';
+      text += 'Name: ' + name + '\n';
+      text += 'Collect at: ' + loc.name + '\n';
+      text += 'Day: ' + longDate(when) + '\n';
+      var notes = $('f-notes').value.trim();
+      if (notes) text += 'Notes: ' + notes + '\n';
+      window.location.href = 'https://wa.me/' + loc.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+    });
+  }
+
+  function footer() {
+    var f = $('foot-contacts');
+    if (cfg.contact_email) {
+      var a = el('a', null, cfg.contact_email);
+      a.href = 'mailto:' + cfg.contact_email;
+      f.appendChild(a);
+    }
+    if (cfg.instagram) {
+      if (f.childNodes.length) f.appendChild(document.createTextNode('  '));
+      var b = el('a', null, 'Instagram');
+      b.href = cfg.instagram; b.rel = 'noopener';
+      f.appendChild(b);
+    }
+  }
+
+  function get(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+  }
+
+  // Places sheet: one row "General number" with the number used by every
+  // place that has no WhatsApp number of its own.
+  function readPlaces(rows) {
+    var general = '';
+    var places = [];
+    rows.forEach(function (r) {
+      var name = r.place || '';
+      var num = (r.whatsapp || '').replace(/\D/g, '');
+      if (/^general/i.test(name)) { general = num; return; }
+      if (name) places.push({ name: name, whatsapp: num, note: r.note || '' });
+    });
+    places.forEach(function (p) { if (!p.whatsapp) p.whatsapp = general; });
+    return places.filter(function (p) { return p.whatsapp; });
+  }
+
+  get('config.json')
+    .then(function (t) {
+      cfg = JSON.parse(t);
+      if (cfg.sample_notice) { $('notice').textContent = cfg.sample_notice; $('notice').hidden = false; }
+      footer();
+      return Promise.all([get(cfg.products_csv), get(cfg.places_csv)]);
+    })
+    .then(function (res) {
+      products = parseCSV(res[0])
+        .filter(function (p) { return p.product; })
+        .map(function (p) {
+          p.price = parseFloat(String(p.price).replace(/[^\d.]/g, '')) || 0;
+          p.available = isYes(p.available) && p.price > 0;
+          return p;
+        });
+      cfg.locations = readPlaces(parseCSV(res[1]));
+      setupForm();
+      restore();
+      renderProducts();
+      renderOrder();
+    })
+    .catch(function () {
+      var box = $('products');
+      box.setAttribute('aria-busy', 'false');
+      box.textContent = '';
+      box.appendChild(el('p', 'loading', 'The product list could not be loaded. Check your connection and reload the page.'));
+    });
+})();
