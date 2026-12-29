@@ -67,6 +67,18 @@
   </div>
 </main>
 
+<dialog class="product" id="product" aria-labelledby="product-name">
+  <div class="product__in">
+    <button class="product__close" id="product-close" type="button" aria-label="Close">×</button>
+    <img class="product__photo" id="product-photo" src="data:," alt="" width="720" height="720">
+    <div class="product__text">
+      <h2 id="product-name"></h2>
+      <p class="item__desc" id="product-desc" hidden></p>
+      <div id="product-sizes"></div>
+    </div>
+  </div>
+</dialog>
+
 <footer class="foot">
   <div class="wrap foot__inner">
     <img class="foot__logo" src="assets/img/logo-peach-240.png" alt="" width="88" height="88">
