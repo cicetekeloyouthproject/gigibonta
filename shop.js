@@ -149,6 +149,7 @@
     products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
     cats.forEach(function (cat) {
       var sec = el('section', 'cat');
+      sec.id = sectionId(cat);
       var h = el('h2', 'cat__title', cat || 'Other');
       var src = (cfg.category_photos || {})[cat];
       if (src) {
@@ -169,6 +170,28 @@
       sec.appendChild(ul);
       box.appendChild(sec);
     });
+    renderMenu(cats);
+  }
+
+  function sectionId(cat) { return 'menu-' + norm(cat || 'Other').replace(/[^a-z0-9]+/g, '-'); }
+
+  // One link for each category on the page, in the order of the sheet.
+  function renderMenu(cats) {
+    var nav = $('menu');
+    if (!nav || cats.length < 2) return;
+    var ul = el('ul');
+    cats.forEach(function (cat) {
+      var li = el('li');
+      var a = el('a', null, cat || 'Other');
+      a.href = '#' + sectionId(cat);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    nav.appendChild(ul);
+    nav.hidden = false;
+    // The sections did not exist when the browser looked for the one in the address.
+    var target = $(location.hash.slice(1));
+    if (target && target.className === 'cat') target.scrollIntoView();
   }
 
   function change(i, d) {
