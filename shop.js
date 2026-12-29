@@ -60,6 +60,12 @@
     cats.forEach(function (cat) {
       var sec = el('section', 'cat');
       var h = el('h2', 'cat__title', cat || 'Other');
+      var src = (cfg.category_photos || {})[cat];
+      if (src) {
+        var pic = el('img', 'cat__photo');
+        pic.src = src; pic.alt = ''; pic.width = 1000; pic.height = 417; pic.loading = 'lazy'; pic.decoding = 'async';
+        sec.appendChild(pic);
+      }
       sec.appendChild(h);
       var ul = el('ul', 'items');
       products.forEach(function (p, i) {

@@ -3,5 +3,12 @@
   "places_csv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSI6POwv_-j398VI4eU_z784X8mTgURc2WXrwCOdVX_Qj88YpuP1h_170p-ZrE6ts3V_dblbm02Ii3/pub?single=true&output=csv&gid=1847718290",
   "currency": "K",
   "contact_email": "gigibonta@cicetekelo.org",
-  "instagram": "https://www.instagram.com/gigibonta_zambia/"
+  "instagram": "https://www.instagram.com/gigibonta_zambia/",
+  "category_photos": {
+    "Coffee": "assets/img/photos/coffee.jpg",
+    "Bakery": "assets/img/photos/bakery.jpg",
+    "Ice cream": "assets/img/photos/ice-cream.jpg",
+    "Drinks and savoury": "assets/img/photos/drinks.jpg",
+    "Cakes": "assets/img/photos/cakes.jpg"
+  }
 }
