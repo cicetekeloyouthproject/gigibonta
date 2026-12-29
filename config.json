@@ -1,8 +1,7 @@
 {
-  "products_csv": "products.csv",
-  "places_csv": "places.csv",
+  "products_csv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSI6POwv_-j398VI4eU_z784X8mTgURc2WXrwCOdVX_Qj88YpuP1h_170p-ZrE6ts3V_dblbm02Ii3/pub?single=true&output=csv&gid=0",
+  "places_csv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSI6POwv_-j398VI4eU_z784X8mTgURc2WXrwCOdVX_Qj88YpuP1h_170p-ZrE6ts3V_dblbm02Ii3/pub?single=true&output=csv&gid=1847718290",
   "currency": "K",
   "contact_email": "gigibonta@cicetekelo.org",
-  "instagram": "https://www.instagram.com/gigibonta_zambia/",
-  "sample_notice": "Sample products and prices. The real list will come from the Gigibontà staff sheet."
+  "instagram": "https://www.instagram.com/gigibonta_zambia/"
 }

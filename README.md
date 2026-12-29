@@ -1,10 +1,11 @@
 # Gigibontà shop
 
-Static order page for Gigibontà, planned at gigibonta.cicetekelo.org.
+Static order page for Gigibontà, online at gigibonta.cicetekelo.org (GitHub Pages, branch `main`, domain in `CNAME`).
 
 Customers choose products, a shop for collection and a day. The page opens WhatsApp with the order written out, to the number of the chosen shop. Payment is at collection.
 
-- `config.json`: where the product and place lists come from, currency, contact email, Instagram, and the notice shown on top (remove `sample_notice` when the real list is in).
-- `products.csv`, `places.csv`: sample data. The real lists will come from the "Gigibontà shop" Google Sheet (tabs Products and Places), once it is published as CSV and its links are put in `config.json`.
+- Products, prices, availability and WhatsApp numbers live in the "Gigibontà shop" Google Sheet (tabs Products and Places), published to the web as CSV. The page reads the sheet every time it opens. Google can take a few minutes to pass on a change.
+- A product with no price is not shown. A product with "no" under `available` is shown as "Not available today".
+- `config.json`: links to the two tabs, currency, contact email, Instagram. An optional `sample_notice` shows a notice on top.
 - Places: a row named "General number" gives the number used by any place without its own.
 - No build step. Any static host serves the folder as it is.

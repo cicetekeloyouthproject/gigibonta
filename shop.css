@@ -84,4 +84,4 @@ a{color:inherit}
 .foot__logo{grid-row:span 2;width:88px;height:88px}
 .foot a{color:#fff}
 #foot-contacts a+a{margin-left:16px}
-.top__cart[hidden]{display:none}
+.top__cart[hidden],.notice[hidden]{display:none}

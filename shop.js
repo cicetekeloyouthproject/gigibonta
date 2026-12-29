@@ -77,15 +77,16 @@
         if (p.description) body.appendChild(el('p', 'item__desc', p.description));
         li.appendChild(body);
         if (p.available) {
+          var label = p.product + (p.unit ? ', ' + p.unit : '');
           var qty = el('div', 'qty');
           var minus = el('button', 'qty__btn', '−');
           minus.type = 'button';
-          minus.setAttribute('aria-label', 'One less ' + p.product);
+          minus.setAttribute('aria-label', 'One less ' + label);
           var n = el('output', 'qty__n', String(cart[i] || 0));
-          n.setAttribute('aria-label', 'Quantity of ' + p.product);
+          n.setAttribute('aria-label', 'Quantity of ' + label);
           var plus = el('button', 'qty__btn', '+');
           plus.type = 'button';
-          plus.setAttribute('aria-label', 'One more ' + p.product);
+          plus.setAttribute('aria-label', 'One more ' + label);
           minus.addEventListener('click', function () { change(i, -1); });
           plus.addEventListener('click', function () { change(i, 1); });
           qty.appendChild(minus); qty.appendChild(n); qty.appendChild(plus);
@@ -137,10 +138,13 @@
     $('top-count').textContent = String(count);
   }
 
+  // The same product can have a row for each size, so the unit is part of the key.
+  function key(p) { return p.product + '|' + p.unit; }
+
   function save() {
     try {
       var byName = {};
-      Object.keys(cart).forEach(function (k) { byName[products[k].product] = cart[k]; });
+      Object.keys(cart).forEach(function (k) { byName[key(products[k])] = cart[k]; });
       localStorage.setItem(KEY, JSON.stringify(byName));
     } catch (e) { /* private mode: order still works without saving */ }
   }
@@ -148,7 +152,7 @@
   function restore() {
     try {
       var byName = JSON.parse(localStorage.getItem(KEY) || '{}');
-      products.forEach(function (p, i) { if (p.available && byName[p.product]) cart[i] = byName[p.product]; });
+      products.forEach(function (p, i) { if (p.available && byName[key(p)]) cart[i] = byName[key(p)]; });
     } catch (e) { /* ignore */ }
   }
 
@@ -251,9 +255,10 @@
         .filter(function (p) { return p.product; })
         .map(function (p) {
           p.price = parseFloat(String(p.price).replace(/[^\d.]/g, '')) || 0;
-          p.available = isYes(p.available) && p.price > 0;
+          p.available = isYes(p.available);
           return p;
-        });
+        })
+        .filter(function (p) { return p.price > 0; }); // no price in the sheet: not shown
       cfg.locations = readPlaces(parseCSV(res[1]));
       setupForm();
       restore();
