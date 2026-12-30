@@ -10,6 +10,7 @@
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --text:"Open Sans",system-ui,sans-serif;
   --gutter:clamp(20px,4vw,40px);
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 1.6v10.6M2.4 7.8 7 12.4l4.6-4.6'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
@@ -45,8 +46,13 @@ a{color:inherit}
 .menu ul{list-style:none;margin:0 auto;max-width:1180px;padding:10px var(--gutter);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .menu ul::-webkit-scrollbar{display:none}
 .menu li{flex:none}
-.menu a{display:flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--cocoa);border-radius:999px;background:#fff;font:700 17px/1 var(--display);text-decoration:none;white-space:nowrap}
-.menu a:hover{background:var(--mango)}
+.menu a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 16px;border:2px solid var(--cocoa);border-radius:999px;background:var(--cocoa);color:#fff;font:700 17px/1 var(--display);text-decoration:none;white-space:nowrap}
+.menu a::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+.menu a:hover{background:var(--cocoa-deep)}
+.menu a:active{transform:scale(.96)}
+.menu a[aria-current]{background:var(--mango);color:var(--cocoa)}
+/* On narrow screens the bar scrolls sideways: the buttons fade out at the edge. */
+@media (max-width:899px){.menu ul{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--gutter),#000 calc(100% - var(--gutter)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--gutter),#000 calc(100% - var(--gutter)),transparent)}}
 @media (min-height:480px){html{scroll-padding-top:148px}.menu{position:sticky;top:67px;z-index:4}}
 
 .shop{display:grid;gap:40px;padding-top:32px;padding-bottom:64px}

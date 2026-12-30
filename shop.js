@@ -192,6 +192,29 @@
     // The sections did not exist when the browser looked for the one in the address.
     var target = $(location.hash.slice(1));
     if (target && target.className === 'cat') target.scrollIntoView();
+    var waiting = false;
+    window.addEventListener('scroll', function () {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(function () { waiting = false; markSection(ul); });
+    }, { passive: true });
+    markSection(ul);
+  }
+
+  // Marks the link of the section on the screen and keeps it in view in the bar.
+  function markSection(ul) {
+    var line = 200; // a little below the header and the bar
+    var now = null;
+    ul.querySelectorAll('a').forEach(function (a) {
+      var r = $(a.hash.slice(1)).getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) now = a;
+    });
+    var old = ul.querySelector('[aria-current]');
+    if (now === old) return;
+    if (old) old.removeAttribute('aria-current');
+    if (!now) return;
+    now.setAttribute('aria-current', 'true');
+    ul.scrollLeft = now.offsetLeft - ul.offsetLeft - (ul.clientWidth - now.offsetWidth) / 2;
   }
 
   function change(i, d) {
