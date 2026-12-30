@@ -31,6 +31,12 @@ a{color:inherit}
 .top__cart{display:inline-flex;align-items:center;gap:8px;font:700 17px/1 var(--display);text-decoration:none;padding:9px 14px;background:var(--cocoa);color:var(--peach);border-radius:999px}
 .top__cart span{background:var(--cone);color:var(--cocoa);border-radius:999px;min-width:24px;padding:3px 6px;text-align:center}
 @media (min-width:980px){.top__cart{display:none}}
+.partner{display:flex;align-items:center;gap:10px;margin-left:auto;font:700 17px/1 var(--display);text-decoration:none;border-radius:999px}
+.partner:hover{text-decoration:underline}
+.partner img{width:48px;height:48px;display:block}
+.top__cart{margin-left:12px}
+@media (max-width:767px){.partner span{display:none}}
+@media (max-width:480px){.brand span{display:none}}
 
 .intro{background:var(--cocoa-deep);color:var(--peach)}
 .intro__inner{padding-top:clamp(32px,6vw,64px);padding-bottom:clamp(28px,4vw,48px)}
@@ -46,11 +52,17 @@ a{color:inherit}
 .menu ul{list-style:none;margin:0 auto;max-width:1180px;padding:10px var(--gutter);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .menu ul::-webkit-scrollbar{display:none}
 .menu li{flex:none}
-.menu a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 16px;border:2px solid var(--cocoa);border-radius:999px;background:var(--cocoa);color:#fff;font:700 17px/1 var(--display);text-decoration:none;white-space:nowrap}
-.menu a::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
-.menu a:hover{background:var(--cocoa-deep)}
-.menu a:active{transform:scale(.96)}
+/* What takes you somewhere is a filled button with an arrow: down in the page, right to another site. */
+.menu a,.go{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 16px;border:2px solid var(--cocoa);border-radius:999px;background:var(--cocoa);color:#fff;font:700 17px/1 var(--display);text-decoration:none}
+.menu a{white-space:nowrap}
+.menu a::after,.go::after{content:"";flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+.menu a:hover,.go:hover{background:var(--cocoa-deep)}
+.menu a:active,.go:active{transform:scale(.96)}
 .menu a[aria-current]{background:var(--mango);color:var(--cocoa)}
+.go{width:fit-content;margin-top:18px}
+.go::after{transform:rotate(-90deg)}
+.go--peach,.go--peach:hover{background:var(--peach);border-color:var(--peach);color:var(--cocoa)}
+.go--peach:hover{background:#fff}
 /* On narrow screens the bar scrolls sideways: the buttons fade out at the edge. */
 @media (max-width:899px){.menu ul{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--gutter),#000 calc(100% - var(--gutter)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--gutter),#000 calc(100% - var(--gutter)),transparent)}}
 @media (min-height:480px){html{scroll-padding-top:148px}.menu{position:sticky;top:67px;z-index:4}}
@@ -101,9 +113,18 @@ a{color:inherit}
 .btn:hover{background:#17602f}
 .order__hint{font-size:14px;color:var(--cocoa-soft);margin-top:10px}
 
+.help{background:var(--cream);border-top:1px solid var(--line);padding:40px 0 56px}
+.help__cols{display:grid;gap:40px;margin-top:24px}
+@media (min-width:768px){.help__cols{grid-template-columns:1fr 1fr}}
+.help__photo{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:16px}
+.help h3{font-size:24px;margin-bottom:6px}
+.help p a{white-space:nowrap;font-weight:600}
+
 .foot{background:var(--cocoa-deep);color:var(--peach);padding:36px 0;font-size:15px}
-.foot__inner{display:grid;gap:10px;grid-template-columns:auto 1fr;align-items:center;column-gap:24px}
-.foot__logo{grid-row:span 2;width:88px;height:88px}
+.foot__inner{display:grid;gap:10px;align-items:center;column-gap:24px}
+.foot__logos{display:flex;align-items:center;gap:16px}
+.foot__logos img{display:block}
+@media (min-width:600px){.foot__inner{grid-template-columns:auto 1fr}.foot__logos{grid-row:span 2}}
 .foot a{color:#fff}
 #foot-contacts a+a{margin-left:16px}
 .top__cart[hidden],.notice[hidden],.menu[hidden]{display:none}

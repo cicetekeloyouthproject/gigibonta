@@ -180,18 +180,20 @@
     var nav = $('menu');
     if (!nav || cats.length < 2) return;
     var ul = el('ul');
-    cats.forEach(function (cat) {
+    function add(text, id) {
       var li = el('li');
-      var a = el('a', null, cat || 'Other');
-      a.href = '#' + sectionId(cat);
+      var a = el('a', null, text);
+      a.href = '#' + id;
       li.appendChild(a);
       ul.appendChild(li);
-    });
+    }
+    cats.forEach(function (cat) { add(cat || 'Other', sectionId(cat)); });
+    // Until the sheet has farm products with a price, "Farm" goes to the text about the farm.
+    if (!cats.some(function (cat) { return /^farm/i.test(cat); })) add('Farm', 'farm');
     nav.appendChild(ul);
     nav.hidden = false;
-    // The sections did not exist when the browser looked for the one in the address.
-    var target = $(location.hash.slice(1));
-    if (target && target.className === 'cat') target.scrollIntoView();
+    // The products were not there when the browser looked for the section in the address.
+    ul.querySelectorAll('a').forEach(function (a) { if (a.hash === location.hash) $(a.hash.slice(1)).scrollIntoView(); });
     var waiting = false;
     window.addEventListener('scroll', function () {
       if (waiting) return;
@@ -204,10 +206,13 @@
   // Marks the link of the section on the screen and keeps it in view in the bar.
   function markSection(ul) {
     var line = 200; // a little below the header and the bar
+    var end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     var now = null;
     ul.querySelectorAll('a').forEach(function (a) {
       var r = $(a.hash.slice(1)).getBoundingClientRect();
       if (r.top <= line && r.bottom > line) now = a;
+      // at the end of the page the last section can stop lower than the line
+      else if (end && !now && r.bottom > line && r.top < window.innerHeight) now = a;
     });
     var old = ul.querySelector('[aria-current]');
     if (now === old) return;
